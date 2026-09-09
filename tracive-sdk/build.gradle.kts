@@ -185,6 +185,7 @@ mavenPublishing {
     scm {
       url.set("https://github.com/pleistocent/tracive-sdk-kotlin")
       connection.set("scm:git:https://github.com/pleistocent/tracive-sdk-kotlin.git")
+      developerConnection.set("scm:git:ssh://git@github.com/pleistocent/tracive-sdk-kotlin.git")
     }
   }
 }
