@@ -84,10 +84,10 @@ private val CachePayloadJson: Json = Json {
  * The whole cache, minus where the bytes physically live.
  *
  * Everything this cache is required to do is implemented here — SHA-256 key derivation, the AES-GCM
- * envelope, TTL per risk tier with the server override applied, schema-version invalidation, lazy
- * expiry on read and a prune on open — over the small [CacheRecordStore] interface. Swapping
- * SQLDelight for a map changes the store and nothing else, which is why the TTL and encryption
- * tests can run with no database at all.
+ * envelope, TTL per risk tier with the QRIS cap applied, schema-version invalidation, lazy expiry
+ * on read and a prune on open — over the small [CacheRecordStore] interface. Swapping SQLDelight
+ * for a map changes the store and nothing else, which is why the TTL and encryption tests can run
+ * with no database at all.
  *
  * A [Mutex] serialises every operation. That is not just for the record store, which the contract
  * says may assume serialised access: opening the cache mutates shared state (the cipher, the data
@@ -128,7 +128,7 @@ internal class DefaultCheckCache(
       writeRecord(
         key = cacheKeyFor(query),
         record = result.toCacheable().copy(origin = Origin.CACHE),
-        lifetime = policy.ttlFor(result.riskTier),
+        lifetime = policy.ttlFor(query, result.riskTier),
       )
     }
   }

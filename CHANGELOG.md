@@ -31,6 +31,9 @@ with the Flutter and Swift SDKs, not against consumers, until `1.0.0`.
   detail levels. Show a QRIS result as a warning before the user pays and never block or hold a
   payment on it automatically. Show `rightOfReply.text` below the warning, as written and
   untranslated. `criteria` is a `String`, so a value added later still decodes.
+- A cached QRIS result expires after 24 hours at most, whatever its tier, so a report withdrawn
+  after an appeal or a new reply from the owner reaches the app within a day. The new
+  `CachePolicy.qrisMaxTtl` can shorten that, never lengthen it.
 - Both fields are kept in the cache, and a record written by 0.2.x still opens. A QRIS checked by
   its PAN and by its NMID are two cache entries: the server maps a PAN to its NMID only after the
   charge.

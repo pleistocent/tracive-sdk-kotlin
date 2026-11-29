@@ -55,8 +55,9 @@ interface CheckCache {
   /**
    * Stores [result] for [query], replacing any existing entry.
    *
-   * The lifetime is `CachePolicy.ttlFor(result.riskTier)`. A host that zeroes that tier's TTL
-   * stores nothing and removes whatever was there.
+   * The lifetime is `CachePolicy.ttlFor(query, result.riskTier)`: the tier's TTL, and at most 24
+   * hours for a QRIS. A host that zeroes that tier's TTL stores nothing and removes whatever was
+   * there.
    *
    * Only the cacheable subset is written, whatever is passed in.
    */

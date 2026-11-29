@@ -510,8 +510,8 @@ public final class id/tracive/sdk/model/Billing$Companion {
 public final class id/tracive/sdk/model/CachePolicy {
 	public static final field Companion Lid/tracive/sdk/model/CachePolicy$Companion;
 	public static final field SCHEMA_VERSION I
-	public synthetic fun <init> (ZJJJJIJILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public synthetic fun <init> (ZJJJJIJLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (ZJJJJIJJILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (ZJJJJIJJLkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Z
 	public final fun component2-UwyO8pc ()J
 	public final fun component3-UwyO8pc ()J
@@ -519,8 +519,9 @@ public final class id/tracive/sdk/model/CachePolicy {
 	public final fun component5-UwyO8pc ()J
 	public final fun component6 ()I
 	public final fun component7-UwyO8pc ()J
-	public final fun copy-nVUvsLM (ZJJJJIJ)Lid/tracive/sdk/model/CachePolicy;
-	public static synthetic fun copy-nVUvsLM$default (Lid/tracive/sdk/model/CachePolicy;ZJJJJIJILjava/lang/Object;)Lid/tracive/sdk/model/CachePolicy;
+	public final fun component8-UwyO8pc ()J
+	public final fun copy-NMkdTjQ (ZJJJJIJJ)Lid/tracive/sdk/model/CachePolicy;
+	public static synthetic fun copy-NMkdTjQ$default (Lid/tracive/sdk/model/CachePolicy;ZJJJJIJJILjava/lang/Object;)Lid/tracive/sdk/model/CachePolicy;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getCautionTtl-UwyO8pc ()J
 	public final fun getElevatedTtl-UwyO8pc ()J
@@ -528,9 +529,11 @@ public final class id/tracive/sdk/model/CachePolicy {
 	public final fun getHighTtl-UwyO8pc ()J
 	public final fun getMaxEntries ()I
 	public final fun getNoneTtl-UwyO8pc ()J
+	public final fun getQrisMaxTtl-UwyO8pc ()J
 	public final fun getTransactionCheckRetention-UwyO8pc ()J
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
+	public final fun ttlFor-3nIYWDw (Lid/tracive/sdk/query/TraciveQuery;Lid/tracive/sdk/model/RiskTier;)J
 	public final fun ttlFor-5sfh64U (Lid/tracive/sdk/model/RiskTier;)J
 }
 

@@ -671,7 +671,7 @@ final class id.tracive.sdk.model/Billing { // id.tracive.sdk.model/Billing|null[
 }
 
 final class id.tracive.sdk.model/CachePolicy { // id.tracive.sdk.model/CachePolicy|null[0]
-    constructor <init>(kotlin/Boolean = ..., kotlin.time/Duration = ..., kotlin.time/Duration = ..., kotlin.time/Duration = ..., kotlin.time/Duration = ..., kotlin/Int = ..., kotlin.time/Duration = ...) // id.tracive.sdk.model/CachePolicy.<init>|<init>(kotlin.Boolean;kotlin.time.Duration;kotlin.time.Duration;kotlin.time.Duration;kotlin.time.Duration;kotlin.Int;kotlin.time.Duration){}[0]
+    constructor <init>(kotlin/Boolean = ..., kotlin.time/Duration = ..., kotlin.time/Duration = ..., kotlin.time/Duration = ..., kotlin.time/Duration = ..., kotlin/Int = ..., kotlin.time/Duration = ..., kotlin.time/Duration = ...) // id.tracive.sdk.model/CachePolicy.<init>|<init>(kotlin.Boolean;kotlin.time.Duration;kotlin.time.Duration;kotlin.time.Duration;kotlin.time.Duration;kotlin.Int;kotlin.time.Duration;kotlin.time.Duration){}[0]
 
     final val cautionTtl // id.tracive.sdk.model/CachePolicy.cautionTtl|{}cautionTtl[0]
         final fun <get-cautionTtl>(): kotlin.time/Duration // id.tracive.sdk.model/CachePolicy.cautionTtl.<get-cautionTtl>|<get-cautionTtl>(){}[0]
@@ -685,6 +685,8 @@ final class id.tracive.sdk.model/CachePolicy { // id.tracive.sdk.model/CachePoli
         final fun <get-maxEntries>(): kotlin/Int // id.tracive.sdk.model/CachePolicy.maxEntries.<get-maxEntries>|<get-maxEntries>(){}[0]
     final val noneTtl // id.tracive.sdk.model/CachePolicy.noneTtl|{}noneTtl[0]
         final fun <get-noneTtl>(): kotlin.time/Duration // id.tracive.sdk.model/CachePolicy.noneTtl.<get-noneTtl>|<get-noneTtl>(){}[0]
+    final val qrisMaxTtl // id.tracive.sdk.model/CachePolicy.qrisMaxTtl|{}qrisMaxTtl[0]
+        final fun <get-qrisMaxTtl>(): kotlin.time/Duration // id.tracive.sdk.model/CachePolicy.qrisMaxTtl.<get-qrisMaxTtl>|<get-qrisMaxTtl>(){}[0]
     final val transactionCheckRetention // id.tracive.sdk.model/CachePolicy.transactionCheckRetention|{}transactionCheckRetention[0]
         final fun <get-transactionCheckRetention>(): kotlin.time/Duration // id.tracive.sdk.model/CachePolicy.transactionCheckRetention.<get-transactionCheckRetention>|<get-transactionCheckRetention>(){}[0]
 
@@ -695,11 +697,13 @@ final class id.tracive.sdk.model/CachePolicy { // id.tracive.sdk.model/CachePoli
     final fun component5(): kotlin.time/Duration // id.tracive.sdk.model/CachePolicy.component5|component5(){}[0]
     final fun component6(): kotlin/Int // id.tracive.sdk.model/CachePolicy.component6|component6(){}[0]
     final fun component7(): kotlin.time/Duration // id.tracive.sdk.model/CachePolicy.component7|component7(){}[0]
-    final fun copy(kotlin/Boolean = ..., kotlin.time/Duration = ..., kotlin.time/Duration = ..., kotlin.time/Duration = ..., kotlin.time/Duration = ..., kotlin/Int = ..., kotlin.time/Duration = ...): id.tracive.sdk.model/CachePolicy // id.tracive.sdk.model/CachePolicy.copy|copy(kotlin.Boolean;kotlin.time.Duration;kotlin.time.Duration;kotlin.time.Duration;kotlin.time.Duration;kotlin.Int;kotlin.time.Duration){}[0]
+    final fun component8(): kotlin.time/Duration // id.tracive.sdk.model/CachePolicy.component8|component8(){}[0]
+    final fun copy(kotlin/Boolean = ..., kotlin.time/Duration = ..., kotlin.time/Duration = ..., kotlin.time/Duration = ..., kotlin.time/Duration = ..., kotlin/Int = ..., kotlin.time/Duration = ..., kotlin.time/Duration = ...): id.tracive.sdk.model/CachePolicy // id.tracive.sdk.model/CachePolicy.copy|copy(kotlin.Boolean;kotlin.time.Duration;kotlin.time.Duration;kotlin.time.Duration;kotlin.time.Duration;kotlin.Int;kotlin.time.Duration;kotlin.time.Duration){}[0]
     final fun equals(kotlin/Any?): kotlin/Boolean // id.tracive.sdk.model/CachePolicy.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // id.tracive.sdk.model/CachePolicy.hashCode|hashCode(){}[0]
     final fun toString(): kotlin/String // id.tracive.sdk.model/CachePolicy.toString|toString(){}[0]
     final fun ttlFor(id.tracive.sdk.model/RiskTier): kotlin.time/Duration // id.tracive.sdk.model/CachePolicy.ttlFor|ttlFor(id.tracive.sdk.model.RiskTier){}[0]
+    final fun ttlFor(id.tracive.sdk.query/TraciveQuery, id.tracive.sdk.model/RiskTier): kotlin.time/Duration // id.tracive.sdk.model/CachePolicy.ttlFor|ttlFor(id.tracive.sdk.query.TraciveQuery;id.tracive.sdk.model.RiskTier){}[0]
 
     final object Companion { // id.tracive.sdk.model/CachePolicy.Companion|null[0]
         final const val SCHEMA_VERSION // id.tracive.sdk.model/CachePolicy.Companion.SCHEMA_VERSION|{}SCHEMA_VERSION[0]

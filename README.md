@@ -282,6 +282,10 @@ shows both platforms). What it gives you:
 | `CAUTION` | 24 hours |
 | `NONE` | 1 hour |
 
+A QRIS result lasts 24 hours at most, whatever its tier, so a report withdrawn after an appeal or a
+new reply from the owner reaches your app within a day. `CachePolicy.qrisMaxTtl` can shorten that,
+never lengthen it.
+
 A hit costs zero credits and does zero network I/O, so it also works offline. These numbers are the
 whole of the policy — there is no per-response override — so pass your own `CachePolicy` if you want
 different ones.

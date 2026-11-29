@@ -59,6 +59,51 @@ class CacheTtlTest {
     assertLifetime(5.minutes, RiskTier.NONE, policy = policy)
   }
 
+  // ------------------------------------------------------------- QRIS cap ----
+
+  private val qrisByNmid = TraciveQuery.qrisNmid("ID1020000000033")
+  private val qrisByPan = TraciveQuery.qrisPan("936000140000000033")
+
+  @Test
+  fun aHighQrisResultLivesForTwentyFourHours() = runTest {
+    assertLifetime(24.hours, RiskTier.HIGH, query = qrisByNmid)
+    assertLifetime(24.hours, RiskTier.HIGH, query = qrisByPan)
+  }
+
+  @Test
+  fun anElevatedQrisResultLivesForTwentyFourHours() = runTest {
+    assertLifetime(24.hours, RiskTier.ELEVATED, query = qrisByNmid)
+    assertLifetime(24.hours, RiskTier.ELEVATED, query = qrisByPan)
+  }
+
+  @Test
+  fun theQrisCapLeavesAHighPhoneResultAtThirtyDays() = runTest {
+    val clock = TestClock.atStart()
+    val cache = InMemoryCheckCache(testKeyStore(), CachePolicy.Default, clock)
+    cache.put(qrisByNmid, serverResult(riskTier = RiskTier.HIGH))
+    cache.put(query, serverResult(riskTier = RiskTier.HIGH))
+
+    clock.advance(24.hours)
+    assertNull(cache.get(qrisByNmid))
+    assertNotNull(cache.get(query))
+
+    clock.advance(30.days - 24.hours - 1.milliseconds)
+    assertNotNull(cache.get(query))
+    clock.advance(1.milliseconds)
+    assertNull(cache.get(query))
+  }
+
+  @Test
+  fun theQrisCapNeverLengthensAShorterTier() = runTest {
+    assertLifetime(1.hours, RiskTier.NONE, query = qrisByNmid)
+  }
+
+  @Test
+  fun aHostCanShortenTheQrisCapButNotLengthenIt() = runTest {
+    assertLifetime(6.hours, RiskTier.HIGH, CachePolicy(qrisMaxTtl = 6.hours), query = qrisByNmid)
+    assertLifetime(24.hours, RiskTier.HIGH, CachePolicy(qrisMaxTtl = 48.hours), query = qrisByNmid)
+  }
+
   // -------------------------------------------- no per-response override ----
 
   @Test
@@ -179,8 +224,9 @@ class CacheTtlTest {
   private suspend fun assertLifetime(
     ttl: Duration,
     riskTier: RiskTier,
-    result: CheckResult = serverResult(riskTier = riskTier),
     policy: CachePolicy = CachePolicy.Default,
+    result: CheckResult = serverResult(riskTier = riskTier),
+    query: TraciveQuery = this.query,
   ) {
     val clock = TestClock.atStart()
     val cache = InMemoryCheckCache(testKeyStore(), policy, clock)
