@@ -9,7 +9,7 @@ with the Flutter and Swift SDKs, not against consumers, until `1.0.0`.
 
 ## [Unreleased]
 
-## [0.3.0]
+## [0.3.0] — 2026-12-02
 
 ### Added
 
@@ -835,7 +835,8 @@ parameter anywhere in the public surface in any mode; no raw identifier or token
 exception message or `toString()`; no identifier on disk; tokens only in platform key stores; S256
 only; no WebView; single-flight refresh.
 
-[Unreleased]: https://github.com/pleistocent/tracive-sdk-kotlin/compare/v0.2.2...HEAD
+[Unreleased]: https://github.com/pleistocent/tracive-sdk-kotlin/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/pleistocent/tracive-sdk-kotlin/releases/tag/v0.3.0
 [0.2.2]: https://github.com/pleistocent/tracive-sdk-kotlin/releases/tag/v0.2.2
 [0.2.1]: https://github.com/pleistocent/tracive-sdk-kotlin/releases/tag/v0.2.1
 [0.2.0]: https://github.com/pleistocent/tracive-sdk-kotlin/releases/tag/v0.2.0
