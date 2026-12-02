@@ -170,8 +170,9 @@ internal class CheckViewModel(
   fun check() = checkQuery { TraciveQuery.phone(_state.value.phone) }
 
   /**
-   * One field takes a scanned QR payload, the sticker's NMID or a receipt's PAN. Only for a partner
-   * whose agreement covers QRIS; any other gets `UnsupportedInputType`.
+   * One field takes a scanned QR payload, the sticker's NMID or a receipt's PAN. In production only
+   * for a partner whose agreement covers QRIS (any other gets `UnsupportedInputType`); in the
+   * sandbox every partner can try it.
    */
   fun checkQris() = checkQuery {
     val input = _state.value.qris

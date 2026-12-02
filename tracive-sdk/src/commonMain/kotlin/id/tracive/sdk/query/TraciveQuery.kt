@@ -165,9 +165,10 @@ private constructor(
      * A QRIS, from the text a QR decoder returned. The key is the merchant's NMID, read from the
      * payload, so a payload and its NMID passed to [qrisNmid] share one cache entry.
      *
-     * Only for a partner whose agreement covers QRIS; any other gets
+     * In production only for a partner whose agreement covers QRIS; any other gets
      * [TraciveException.UnsupportedInputType][id.tracive.sdk.TraciveException.UnsupportedInputType].
-     * Show the answer as a warning before payment and never block or hold a payment on it.
+     * In the sandbox every partner can try it. Show the answer as a warning before payment and
+     * never block or hold a payment on it.
      *
      * @throws TraciveQueryException [TraciveQueryException.NOT_A_QRIS],
      *   [TraciveQueryException.QRIS_CRC_MISMATCH] (the QR was edited or misread),

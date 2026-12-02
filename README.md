@@ -175,8 +175,9 @@ addresses the server would have matched, which is the worse mistake.
 
 ### QRIS
 
-QRIS checks are only for partners whose agreement covers QRIS. Any other client gets
-`TraciveException.UnsupportedInputType`, exactly as for a type the server does not index.
+In production, QRIS checks are only for partners whose agreement covers QRIS. Any other client
+gets `TraciveException.UnsupportedInputType`, exactly as for a type the server does not index. In
+the sandbox every partner can try them on the test accounts.
 
 - **`qris(payload)`** keys on the merchant's NMID inside the QR. It refuses, before anything is sent,
   a payload that is not a QRIS (`not_a_qris`), one that fails its CRC because it was edited or
@@ -350,7 +351,7 @@ Everything throws a subclass of `TraciveException`, mapped from the server's `er
 | You will see | When | What to do |
 |---|---|---|
 | `InsufficientCredits` | 402 | Prompt to top up. Do not pre-check with `credits()`. |
-| `UnsupportedInputType` | 400 | The server does not index that type for you. A QRIS query gets it when your agreement does not cover QRIS. |
+| `UnsupportedInputType` | 400 | The server does not index that type for you. In production, a QRIS query gets it when your agreement does not cover QRIS. |
 | `ExpiredToken` | 401 | Nothing — the SDK refreshes and retries once, single-flight. |
 | `GrantRevoked` | 401 | Tokens are already cleared. Send the user through `authorize()` again. Never retry. |
 | `InvalidToken` | — | No usable grant is stored: either nobody has authorised yet, or the stored record lost its access token and had no refresh token left to renew from. Send the user through `authorize()`. Nothing was sent to the server. |

@@ -13,10 +13,11 @@ with the Flutter and Swift SDKs, not against consumers, until `1.0.0`.
 
 ### Added
 
-- **QRIS checks**, for partners whose agreement covers QRIS. `TraciveQuery.qris(payload)` takes
-  what a QR decoder returned, `TraciveQuery.qrisNmid(nmid)` the NMID on the sticker, and
-  `TraciveQuery.qrisPan(pan)` the merchant PAN from a receipt (18 digits, or 19 with its Luhn
-  digit). Any other client gets `TraciveException.UnsupportedInputType`, as before.
+- **QRIS checks**, for partners whose agreement covers QRIS, and for every partner in the
+  sandbox. `TraciveQuery.qris(payload)` takes what a QR decoder returned,
+  `TraciveQuery.qrisNmid(nmid)` the NMID on the sticker, and `TraciveQuery.qrisPan(pan)` the
+  merchant PAN from a receipt (18 digits, or 19 with its Luhn digit). In production any other
+  client gets `TraciveException.UnsupportedInputType`, as before.
 
   ```kotlin
   val result = client.checkScammer(TraciveQuery.qris(scannedText))
