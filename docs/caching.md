@@ -190,9 +190,17 @@ Tune them if you have a reason:
 CachePolicy(highTtl = 7.days, noneTtl = 15.minutes)
 ```
 
+### A QRIS result lasts 24 hours at most
+
+Whatever its tier, a QRIS result expires after `qrisMaxTtl`, 24 hours by default, so a report
+withdrawn after the merchant's appeal or a new reply from the owner reaches the app within a day.
+You may lower it (`CachePolicy(qrisMaxTtl = 6.hours)`); a value above 24 hours counts as 24 hours.
+A tier that is already shorter, such as `NONE`, keeps its own TTL.
+
 ### The tier ladder is the whole policy
 
-`policy.ttlFor(riskTier)` is the lifetime, and nothing in a response can change it. The backend used
+`policy.ttlFor(query, riskTier)` is the lifetime: the tier's TTL, capped as above for a QRIS.
+Nothing in a response can change it. The backend used
 to be able to send a `cacheTtlSeconds` that replaced it; that duplicated the ladder above on the
 server, so it is gone. A `cacheTtlSeconds` still arriving from a proxy is an unknown key and is
 ignored, not an error.
@@ -223,6 +231,10 @@ client.cache.size()    // entries stored, expired ones included
 
 **Key:** `SHA-256(searchQueryIndex)`, lower-case hex. The identifier — the phone number, the account
 number, the wallet address — is never written to disk in any form.
+
+A QRIS checked by its PAN and the same QRIS checked by its NMID (or its payload) are **two entries**.
+The server maps a PAN to its NMID only after the charge, so the SDK cannot know the NMID's key when
+it forms the PAN's.
 
 Be precise about what that buys. It is **not** a defence against someone who already suspects a
 specific number: SHA-256 of a phone number is trivially brute-forced from a candidate list, and no
@@ -255,7 +267,8 @@ to query on would give all of that away at once.
 
 `topChronologies`, `comments`, `billing` and `checkId` are dropped on the way in. What survives is
 invariant across `detail` — but not across `locale`: `tags` and `disclaimer` are localized and are
-kept. Safety comes from what is never written, not from the projection being locale-proof. A minimal
+kept. `qris` and `rightOfReply` are kept too; both come at either detail level and neither is
+translated. A record written before they existed decodes with both null. Safety comes from what is never written, not from the projection being locale-proof. A minimal
 check does not send a `locale` at all, so its answer has only one form; a `Detail.FULL` request,
 which does send one, never reaches the cache in either direction.
 
@@ -352,7 +365,7 @@ your UI knows that transfer spent nothing.
 | | `put` / `get` | `putTransactionCheck` / `getTransactionCheck` |
 |---|---|---|
 | Keyed on | the identifier | your transaction id, hashed |
-| Lifetime | `CachePolicy` tier TTL, 1 hour to 30 days | `transactionCheckRetention`, 90 days by default |
+| Lifetime | `CachePolicy` tier TTL, 1 hour to 30 days (24 hours at most for a QRIS) | `transactionCheckRetention`, 90 days by default |
 | Overwritten by a later check | yes | no |
 | `origin` on read | forced to `CACHE` | kept as recorded |
 | `checkId`, `billing` | dropped | kept — this record *is* that one call |

@@ -1,5 +1,6 @@
 package id.tracive.sdk.model
 
+import id.tracive.sdk.query.TraciveQuery
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
@@ -68,10 +69,21 @@ data class CachePolicy(
    * same cap as cache entries.
    */
   val transactionCheckRetention: Duration = 90.days,
+
+  /**
+   * The longest a QRIS result is kept, whatever its tier. Anything above 24 hours counts as 24
+   * hours: a host may shorten this, never lengthen it.
+   *
+   * Tracive's partner terms keep a QRIS result on a device for at most a day, so that a report
+   * withdrawn after the merchant's appeal, or a new reply from the owner, reaches the app within
+   * that day. Without the cap a `HIGH` QRIS would be served for [highTtl], thirty days by default.
+   */
+  val qrisMaxTtl: Duration = 24.hours,
 ) {
 
   /**
-   * How long a result of [riskTier] stays usable — the whole of the cache's lifetime policy.
+   * How long a result of [riskTier] stays usable. A QRIS result is capped further: the cache uses
+   * the overload that takes the query.
    *
    * There is no per-response override. The backend used to be able to send a `cacheTtlSeconds` that
    * replaced this, which duplicated the ladder below on the server; cache lifetime is the SDK's own
@@ -84,6 +96,16 @@ data class CachePolicy(
       RiskTier.CAUTION -> cautionTtl
       RiskTier.NONE -> noneTtl
     }
+
+  /**
+   * How long the result of checking [query] stays usable: [ttlFor] of its tier, and for a QRIS no
+   * more than [qrisMaxTtl] or 24 hours, whichever is shorter.
+   */
+  fun ttlFor(query: TraciveQuery, riskTier: RiskTier): Duration {
+    val tierTtl = ttlFor(riskTier)
+    if (!query.searchQueryIndex.startsWith(QRIS_KEY_PREFIX)) return tierTtl
+    return minOf(tierTtl, qrisMaxTtl.coerceAtMost(QRIS_TTL_LIMIT))
+  }
 
   companion object {
     /** The defaults above. */
@@ -98,5 +120,8 @@ data class CachePolicy(
      * TTL expired — up to 30 days of answers nobody can look up any more.
      */
     const val SCHEMA_VERSION: Int = 1
+
+    private const val QRIS_KEY_PREFIX: String = "QRIS_"
+    private val QRIS_TTL_LIMIT: Duration = 24.hours
   }
 }
