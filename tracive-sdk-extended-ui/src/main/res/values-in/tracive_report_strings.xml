@@ -59,6 +59,7 @@
 
   <string name="tracive_report_error_needs_consent">Aplikasi ini perlu izin Anda di Tracive terlebih dulu.</string>
   <string name="tracive_report_error_email_not_verified">Verifikasi email Anda di aplikasi Tracive, lalu coba lagi.</string>
+  <string name="tracive_report_error_reporter_blocked">Akun Tracive Anda belum bisa mengirim laporan. Buka aplikasi Tracive untuk detailnya.</string>
   <string name="tracive_report_error_report_not_found">Laporan bisa dicek selama 30 hari setelah dikirim.</string>
   <string name="tracive_report_error_terms_outdated">Ketentuan berubah. Baca tautan baru di bawah, lalu tekan Kirim lagi.</string>
   <string name="tracive_report_error_invalid_report">Tracive tidak bisa menerima laporan ini. Periksa isian Anda dan coba lagi.</string>

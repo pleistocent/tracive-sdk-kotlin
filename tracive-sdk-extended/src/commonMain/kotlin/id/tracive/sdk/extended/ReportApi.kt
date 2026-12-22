@@ -145,6 +145,7 @@ private fun apiFailure(
       "expired_token",
       "grant_revoked" -> return needsConsent(status)
       "email_not_verified" -> ReportErrorCode.EMAIL_NOT_VERIFIED
+      "reporter_blocked" -> ReportErrorCode.REPORTER_BLOCKED
       "report_not_found" -> ReportErrorCode.REPORT_NOT_FOUND
       "terms_outdated" -> ReportErrorCode.TERMS_OUTDATED
       "invalid_report" -> ReportErrorCode.INVALID_REPORT

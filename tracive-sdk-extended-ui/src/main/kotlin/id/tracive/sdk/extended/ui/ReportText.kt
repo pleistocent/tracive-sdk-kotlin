@@ -16,6 +16,7 @@ internal fun errorText(code: ReportErrorCode): Int =
   when (code) {
     ReportErrorCode.NEEDS_CONSENT -> R.string.tracive_report_error_needs_consent
     ReportErrorCode.EMAIL_NOT_VERIFIED -> R.string.tracive_report_error_email_not_verified
+    ReportErrorCode.REPORTER_BLOCKED -> R.string.tracive_report_error_reporter_blocked
     ReportErrorCode.REPORT_NOT_FOUND -> R.string.tracive_report_error_report_not_found
     ReportErrorCode.TERMS_OUTDATED -> R.string.tracive_report_error_terms_outdated
     ReportErrorCode.INVALID_REPORT -> R.string.tracive_report_error_invalid_report
