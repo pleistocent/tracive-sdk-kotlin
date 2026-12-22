@@ -131,6 +131,7 @@ WebP and then JPEG run only when avifkit fails. A PDF under 1 MiB passes through
 |---|---|
 | `NEEDS_CONSENT` | Authorize with the scope added, then call again |
 | `EMAIL_NOT_VERIFIED` | Ask the user to verify in Tracive |
+| `REPORTER_BLOCKED` | The account cannot send reports for now. Tracive gives no reason or date: send the user to the Tracive app |
 | `REPORT_NOT_FOUND` | Unknown, not filed through your app, or older than 30 days |
 | `TERMS_OUTDATED` | Read the requirements, show the new links, build a new draft |
 | `DAILY_LIMIT_REACHED` | Wait `retryAfterSeconds` |

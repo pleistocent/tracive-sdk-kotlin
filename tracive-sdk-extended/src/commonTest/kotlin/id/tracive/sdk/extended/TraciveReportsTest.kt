@@ -249,6 +249,25 @@ class TraciveReportsTest {
   }
 
   @Test
+  fun aBlockedReporterIsRefusedAtEitherPostAndNotRetried() = runTest {
+    for (refusing in listOf("$BASE/report-uploads", "$BASE/reports")) {
+      val harness = Harness { request, _ ->
+        when (request.url.toString()) {
+          refusing -> apiError("reporter_blocked", 403)
+          "$BASE/report-uploads" -> json(SESSION_BODY)
+          else -> json("{}")
+        }
+      }
+
+      val failed = assertIs<SubmitResult.Failed>(harness.reports.submit(harness.draft()))
+
+      assertEquals(ReportErrorCode.REPORTER_BLOCKED, failed.error.code, refusing)
+      assertEquals(403, failed.error.httpStatus, refusing)
+      assertEquals(1, harness.callsTo(refusing).size, refusing)
+    }
+  }
+
+  @Test
   fun aDailyCapCarriesRetryAfter() = runTest {
     val harness = Harness { _, _ ->
       respond(

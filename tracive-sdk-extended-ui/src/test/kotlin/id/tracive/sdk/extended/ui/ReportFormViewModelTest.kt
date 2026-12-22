@@ -313,6 +313,21 @@ class ReportFormViewModelTest {
   }
 
   @Test
+  fun aBlockedReporterKeepsTheDraftAndSendStaysOpen() {
+    backend.submitAnswers += { SubmitResult.Failed(failure(ReportErrorCode.REPORTER_BLOCKED)) }
+    val model = filledForm()
+
+    model.send()
+    assertEquals(ReportErrorCode.REPORTER_BLOCKED, model.failure?.code)
+    assertNull(model.sendBlock)
+    assertTrue(model.canSend)
+    assertFalse(isRetryable(ReportErrorCode.REPORTER_BLOCKED))
+    model.send()
+
+    assertSame(backend.submitted[0], backend.submitted[1])
+  }
+
+  @Test
   fun anUnexpectedExceptionBecomesAFailureAndNotACrash() {
     backend.submitAnswers += { throw IllegalStateException("from a partner's token closure") }
     val model = filledForm()
