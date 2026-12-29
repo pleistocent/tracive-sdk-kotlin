@@ -15,6 +15,7 @@ final enum class id.tracive.sdk.extended/ReportErrorCode : kotlin/Enum<id.traciv
     enum entry INVALID_REPORT // id.tracive.sdk.extended/ReportErrorCode.INVALID_REPORT|null[0]
     enum entry NEEDS_CONSENT // id.tracive.sdk.extended/ReportErrorCode.NEEDS_CONSENT|null[0]
     enum entry NETWORK // id.tracive.sdk.extended/ReportErrorCode.NETWORK|null[0]
+    enum entry REPORTER_BLOCKED // id.tracive.sdk.extended/ReportErrorCode.REPORTER_BLOCKED|null[0]
     enum entry REPORTING_DISABLED // id.tracive.sdk.extended/ReportErrorCode.REPORTING_DISABLED|null[0]
     enum entry REPORT_NOT_FOUND // id.tracive.sdk.extended/ReportErrorCode.REPORT_NOT_FOUND|null[0]
     enum entry SERVER // id.tracive.sdk.extended/ReportErrorCode.SERVER|null[0]

@@ -9,6 +9,15 @@ with the Flutter and Swift SDKs, not against consumers, until `1.0.0`.
 
 ## [Unreleased]
 
+### Added
+
+- `ReportErrorCode.REPORTER_BLOCKED`, for the API's 403 `reporter_blocked`: the user's Tracive
+  account cannot send reports for now. Earlier versions read it as `SERVER`. The API gives no reason
+  or end date; the user finds them in the Tracive app. `tracive-sdk-extended-ui` says "Your Tracive
+  account can’t submit reports right now. Open the Tracive app for details.", or its Indonesian
+  translation, and keeps the draft and the Send button, as it does for `EMAIL_NOT_VERIFIED`. An
+  exhaustive `when` over `ReportErrorCode` with no `else` needs the new branch.
+
 ## [0.3.0] — 2026-12-02
 
 ### Added

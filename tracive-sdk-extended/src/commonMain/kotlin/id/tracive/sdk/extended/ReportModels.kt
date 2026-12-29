@@ -76,6 +76,8 @@ enum class ReportErrorCode {
   NEEDS_CONSENT,
   /** The user must verify their email in Tracive. */
   EMAIL_NOT_VERIFIED,
+  /** The account cannot send reports for now. The reason and end date are only in Tracive. */
+  REPORTER_BLOCKED,
   /** Unknown, not sent through this app for this user, or older than 30 days. */
   REPORT_NOT_FOUND,
   /** The terms changed. Read the requirements again, show the new links, and build a new draft. */
