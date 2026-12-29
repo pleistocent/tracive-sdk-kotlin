@@ -9,14 +9,21 @@ with the Flutter and Swift SDKs, not against consumers, until `1.0.0`.
 
 ## [Unreleased]
 
+## [0.4.0] — 2026-12-29
+
 ### Added
 
 - `ReportErrorCode.REPORTER_BLOCKED`, for the API's 403 `reporter_blocked`: the user's Tracive
   account cannot send reports for now. Earlier versions read it as `SERVER`. The API gives no reason
   or end date; the user finds them in the Tracive app. `tracive-sdk-extended-ui` says "Your Tracive
   account can’t submit reports right now. Open the Tracive app for details.", or its Indonesian
-  translation, and keeps the draft and the Send button, as it does for `EMAIL_NOT_VERIFIED`. An
-  exhaustive `when` over `ReportErrorCode` with no `else` needs the new branch.
+  translation, and keeps the draft and the Send button, as it does for `EMAIL_NOT_VERIFIED`.
+
+### Changed
+
+- **Breaking: a `when` over `ReportErrorCode` with no `else` no longer compiles** until it handles
+  `REPORTER_BLOCKED`. Add that branch, or an `else`, which also covers codes added later. Code that
+  only compares `error.code` with the values it knows needs no change.
 
 ## [0.3.0] — 2026-12-02
 
@@ -844,7 +851,8 @@ parameter anywhere in the public surface in any mode; no raw identifier or token
 exception message or `toString()`; no identifier on disk; tokens only in platform key stores; S256
 only; no WebView; single-flight refresh.
 
-[Unreleased]: https://github.com/pleistocent/tracive-sdk-kotlin/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/pleistocent/tracive-sdk-kotlin/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/pleistocent/tracive-sdk-kotlin/releases/tag/v0.4.0
 [0.3.0]: https://github.com/pleistocent/tracive-sdk-kotlin/releases/tag/v0.3.0
 [0.2.2]: https://github.com/pleistocent/tracive-sdk-kotlin/releases/tag/v0.2.2
 [0.2.1]: https://github.com/pleistocent/tracive-sdk-kotlin/releases/tag/v0.2.1
