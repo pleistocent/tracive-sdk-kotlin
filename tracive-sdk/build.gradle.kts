@@ -155,8 +155,8 @@ sqldelight {
 }
 
 mavenPublishing {
-  // Uploads and waits for Central to validate the deployment, but leaves Publish to a person: a
-  // version on Maven Central can never be deleted or replaced.
+  // publishToMavenCentral uploads but leaves Publish to a person: a version on Maven Central can
+  // never be deleted or replaced. Only release.yml asks for the release, by its own task.
   publishToMavenCentral(automaticRelease = false)
   signAllPublications()
 
@@ -185,6 +185,7 @@ mavenPublishing {
     scm {
       url.set("https://github.com/pleistocent/tracive-sdk-kotlin")
       connection.set("scm:git:https://github.com/pleistocent/tracive-sdk-kotlin.git")
+      developerConnection.set("scm:git:ssh://git@github.com/pleistocent/tracive-sdk-kotlin.git")
     }
   }
 }

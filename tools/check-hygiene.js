@@ -97,6 +97,8 @@ const ALLOWED_PLEISTOCENT_PATTERNS = [
   // a namespace verified for the account. Exact, so the group with any other artifact still fails.
   /com\.pleistocent:tracive-sdk(?:-extended(?:-ui)?)?(?![A-Za-z0-9._-])/g,
   /^tracive\.group=com\.pleistocent$/g,
+  // The same coordinates as repo1 paths, which release.yml polls.
+  /repo1\.maven\.org\/maven2\/com\/pleistocent\/tracive-sdk(?:-extended(?:-ui)?)?(?![A-Za-z0-9._-])/g,
   /com\.pleistocent\.tracive(?:\.[A-Za-z0-9_]+)*(?![A-Za-z0-9._-])/g,
   /github\.com\/pleistocent\/tracive-sdk-kotlin(\.git)?(?![A-Za-z0-9._-])/g,
   /pleistocent\/tracive-sdk-kotlin(?![A-Za-z0-9._-])/g,

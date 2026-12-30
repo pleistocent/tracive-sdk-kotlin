@@ -406,6 +406,7 @@ the point.
 - [docs/oauth.md](docs/oauth.md) — the PKCE flow, redirect handling, token storage, refresh
 - [docs/caching.md](docs/caching.md) — TTLs, encryption, invalidation, what is and is not stored
 - [docs/proxy-contract.md](docs/proxy-contract.md) — the phase 2 contract, written down early
+- [docs/RELEASING.md](docs/RELEASING.md) — cutting a release, and the secrets it needs
 - [SECURITY.md](SECURITY.md) — reporting a vulnerability
 - [CHANGELOG.md](CHANGELOG.md)
 

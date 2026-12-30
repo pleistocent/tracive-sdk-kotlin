@@ -1,0 +1,350 @@
+name: Release
+
+# One dispatch cuts a whole release: gates, Maven Central, the tag, the GitHub release.
+# Read docs/RELEASING.md before the first run: publishing needs four repository secrets.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to release, e.g. 0.5.0 — no "v" prefix'
+        required: true
+        type: string
+      dry_run:
+        description: 'Run every check and build the artifacts, but publish nothing and tag nothing'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  # Maven Central is immutable, so two runs of the same version must never overlap. Keyed on the
+  # version rather than the ref: two dispatches of 0.5.0 from different branches are still the
+  # same release.
+  group: release-${{ inputs.version }}
+  cancel-in-progress: false
+
+env:
+  # Every module this repository publishes. The checks before and after the publish read this list.
+  CENTRAL_ARTIFACTS: >-
+    https://repo1.maven.org/maven2/com/pleistocent/tracive-sdk
+    https://repo1.maven.org/maven2/com/pleistocent/tracive-sdk-extended
+    https://repo1.maven.org/maven2/com/pleistocent/tracive-sdk-extended-ui
+
+jobs:
+  # Releasing is limited to admin and maintain. `workflow_dispatch` already requires write access,
+  # so what this adds is the difference between "anyone who can push" and "someone who owns this
+  # package" — and for an SDK that ships into partner apps those are not the same set.
+  #
+  # It fails closed: an API error here stops the release instead of waving it through.
+  authorize:
+    name: Authorize
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: A release is cut from main
+        if: ${{ !inputs.dry_run }}
+        run: |
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "::error::Dispatched on $GITHUB_REF — a release is cut from main; only a dry run may use another branch"
+            exit 1
+          fi
+
+      - name: Only a maintainer may cut a release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ACTOR: ${{ github.triggering_actor }}
+          REPO: ${{ github.repository }}
+        run: |
+          role="$(gh api "repos/$REPO/collaborators/$ACTOR/permission" --jq '.role_name')"
+          case "$role" in
+            admin|maintain)
+              echo "$ACTOR is '$role' on $REPO"
+              ;;
+            *)
+              echo "::error::$ACTOR is '$role' on $REPO — cutting a release is limited to admin and maintain"
+              exit 1
+              ;;
+          esac
+
+  # Everything that can be known in the first minute is checked in the first minute. The gates
+  # below this job take the better part of an hour on a macOS runner, and a version typo should
+  # not cost that.
+  preflight:
+    name: Preflight
+    needs: authorize
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Tags, so the "already released" check below can see them. Set explicitly rather than
+          # left to fall out of fetch-depth: without it the check silently passes on every run.
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Validate the version
+        id: version
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Invalid version '$VERSION' — expected x.y.z with no 'v' prefix"
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Releasing $VERSION"
+
+      - name: The build agrees this is the version
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          # `tracive.version` is what ends up in the coordinates. A dispatch that disagrees with it
+          # would publish a different version from the one being asked for, under the tag that was
+          # asked for — the two would then disagree forever, because Central cannot be rewritten.
+          DECLARED="$(sed -n 's/^tracive\.version=//p' gradle.properties)"
+          if [ "$DECLARED" != "$VERSION" ]; then
+            echo "::error::gradle.properties says tracive.version=$DECLARED but this run asked for $VERSION — bump one of them"
+            exit 1
+          fi
+
+      - name: The changelog has a section for this version
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          # The GitHub release body comes out of CHANGELOG.md, so a missing section is a release
+          # with no notes. It is also the check that catches the commonest mistake in this
+          # procedure: publishing with the changes still sitting under `## [Unreleased]`.
+          awk -v head="## [$VERSION]" '
+            index($0, head) == 1 { inside = 1; next }
+            inside && index($0, "## ") == 1 { exit }
+            inside { print }
+          ' CHANGELOG.md > release-notes.md
+          if ! grep -q '[^[:space:]]' release-notes.md; then
+            echo "::error::CHANGELOG.md has no '## [$VERSION]' section, or it is empty — move the entries out of [Unreleased] first"
+            exit 1
+          fi
+          echo "Release notes ($(wc -l < release-notes.md) lines):"
+          cat release-notes.md
+
+      - name: This version has not been released already
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          if git rev-parse -q --verify "refs/tags/v$VERSION" >/dev/null; then
+            echo "::error::Tag v$VERSION already exists — bump the version"
+            exit 1
+          fi
+          for base in $CENTRAL_ARTIFACTS; do
+            pom="$base/$VERSION/${base##*/}-$VERSION.pom"
+            code="$(curl -sS --max-time 30 -o /dev/null -w '%{http_code}' "$pom" || true)"
+            case "$code" in
+              200)
+                echo "::error::${base##*/} $VERSION is already on Maven Central. Central is immutable — bump the version"
+                exit 1
+                ;;
+              404) echo "${base##*/} $VERSION is not on Maven Central yet, which is what we want" ;;
+              *) echo "::warning::Could not tell whether ${base##*/} $VERSION is on Central (HTTP $code) — continuing; Central rejects a duplicate itself" ;;
+            esac
+          done
+
+      - name: Publishing credentials are present
+        if: ${{ !inputs.dry_run }}
+        env:
+          MAVEN_CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          MAVEN_CENTRAL_PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          SIGNING_IN_MEMORY_KEY: ${{ secrets.SIGNING_IN_MEMORY_KEY }}
+          SIGNING_IN_MEMORY_KEY_PASSWORD: ${{ secrets.SIGNING_IN_MEMORY_KEY_PASSWORD }}
+        run: |
+          # A missing secret otherwise surfaces as a Gradle signing or auth failure at the very end
+          # of an hour-long build, where it reads like a code problem rather than repository setup.
+          missing=""
+          for name in MAVEN_CENTRAL_USERNAME MAVEN_CENTRAL_PASSWORD \
+                      SIGNING_IN_MEMORY_KEY SIGNING_IN_MEMORY_KEY_PASSWORD; do
+            [ -n "${!name}" ] || missing="$missing $name"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Missing repository secret(s):$missing — see docs/RELEASING.md"
+            exit 1
+          fi
+
+      - name: Keep the release notes for the GitHub release
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-notes
+          path: release-notes.md
+          overwrite: true
+          # As long as GitHub allows a failed job to be re-run.
+          retention-days: 30
+
+  # The same gates CI runs. They are not automatic in this repository — ci.yml is dispatch-only to
+  # keep metered macOS minutes down — so without this a release could be cut from code nothing has
+  # ever checked. This is the one run where the minutes are unarguable.
+  verify:
+    name: Verify
+    needs: preflight
+    uses: ./.github/workflows/ci.yml
+
+  publish:
+    name: Publish
+    needs: [preflight, verify]
+    runs-on: macos-15
+    timeout-minutes: 150
+    outputs:
+      checksum: ${{ steps.xcframework.outputs.checksum }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The commit this dispatch started from, which is also the one the tag will point at.
+          ref: ${{ github.sha }}
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: true
+
+      # Before the publish, which cannot be undone: the Swift, Flutter and React Native releases all
+      # need this zip, and it has to come from the commit that went to Central.
+      - name: Build the XCFramework
+        id: xcframework
+        run: |
+          ./gradlew :tracive-sdk-extended:assembleTraciveReportCoreReleaseXCFramework --no-daemon --stacktrace
+          zip="$PWD/TraciveReportCore.xcframework.zip"
+          (cd tracive-sdk-extended/build/XCFrameworks/release && zip -qry "$zip" TraciveReportCore.xcframework)
+          checksum="$(shasum -a 256 "$zip" | cut -d' ' -f1)"
+          echo "checksum=$checksum" >> "$GITHUB_OUTPUT"
+          echo "\`TraciveReportCore.xcframework.zip\` SHA-256: \`$checksum\`" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep the XCFramework for the GitHub release
+        uses: actions/upload-artifact@v4
+        with:
+          name: xcframework
+          path: TraciveReportCore.xcframework.zip
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 30
+
+      - name: Assemble the artifacts without publishing
+        if: ${{ inputs.dry_run }}
+        # The build refuses to run unsigned, so a dry run signs with a key that is thrown away. That
+        # also lets it work before the secrets exist.
+        run: |
+          GNUPGHOME="$(mktemp -d /tmp/gnupg.XXXXXX)"
+          export GNUPGHOME
+          gpg --batch --quiet --passphrase '' --quick-generate-key 'Dry run <dry-run@example.com>' rsa3072 sign 1d
+          ORG_GRADLE_PROJECT_signingInMemoryKey="$(gpg --batch --armor --export-secret-keys)"
+          export ORG_GRADLE_PROJECT_signingInMemoryKey
+          ./gradlew publishToMavenLocal --no-daemon --stacktrace
+
+      - name: Publish to Maven Central
+        if: ${{ !inputs.dry_run }}
+        env:
+          # From the environment, not a generated gradle.properties: a file cannot be masked in the
+          # log and outlives the step that wrote it.
+          ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.SIGNING_IN_MEMORY_KEY }}
+          ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.SIGNING_IN_MEMORY_KEY_PASSWORD }}
+        # No project path, so every published module goes out, in one Central deployment. The build
+        # files leave the release to a person; this task is what releases it. It then waits for
+        # Central to finish, which has taken 16 minutes, and the plugin gives up after 15 by default.
+        run: ./gradlew publishAndReleaseToMavenCentral -PSONATYPE_CLOSE_TIMEOUT_SECONDS=3600 --no-daemon --stacktrace
+
+      - name: Dry run summary
+        if: ${{ inputs.dry_run }}
+        env:
+          VERSION: ${{ needs.preflight.outputs.version }}
+        run: echo "Dry run of $VERSION passed. Nothing was published and nothing was tagged." >> "$GITHUB_STEP_SUMMARY"
+
+  # A job of its own so that "Re-run failed jobs" repeats only this one. Central already has the
+  # version by now, and publishing it again can only fail.
+  github-release:
+    name: GitHub release
+    needs: [preflight, publish]
+    if: ${{ !inputs.dry_run }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    permissions:
+      # The tag and the GitHub release. Everything else in this workflow reads.
+      contents: write
+    env:
+      VERSION: ${{ needs.preflight.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-notes
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: xcframework
+
+      - name: The XCFramework is the one this run built
+        env:
+          CHECKSUM: ${{ needs.publish.outputs.checksum }}
+        run: echo "$CHECKSUM  TraciveReportCore.xcframework.zip" | shasum -a 256 --check --strict
+
+      - name: Wait until Maven Central serves every module
+        env:
+          WAIT_SECONDS: 3600
+        run: |
+          deadline=$((SECONDS + WAIT_SECONDS))
+          for base in $CENTRAL_ARTIFACTS; do
+            pom="$base/$VERSION/${base##*/}-$VERSION.pom"
+            until curl -fs --max-time 30 -o /dev/null "$pom"; do
+              if [ "$SECONDS" -ge "$deadline" ]; then
+                echo "::error::Published, but $pom is still not served. Use 'Re-run failed jobs' once it is. Do not start a new release, see docs/RELEASING.md"
+                exit 1
+              fi
+              sleep 30
+            done
+            echo "Served: $pom"
+          done
+
+      - name: Tag the released commit
+        run: |
+          # A re-run may find the tag its first attempt pushed.
+          git fetch --quiet --tags origin
+          if tagged="$(git rev-parse -q --verify "refs/tags/v$VERSION^{commit}")"; then
+            if [ "$tagged" != "$GITHUB_SHA" ]; then
+              echo "::error::v$VERSION points at $tagged, but this run published $GITHUB_SHA"
+              exit 1
+            fi
+          else
+            git -c user.name='github-actions[bot]' \
+              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              tag -a "v$VERSION" -m "tracive-sdk $VERSION" "$GITHUB_SHA"
+            git push origin "refs/tags/v$VERSION"
+          fi
+
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHECKSUM: ${{ needs.publish.outputs.checksum }}
+        run: |
+          gh release create "v$VERSION" TraciveReportCore.xcframework.zip \
+            --title "$VERSION" \
+            --notes-file release-notes.md \
+            --verify-tag
+          {
+            echo "### Released $VERSION"
+            echo ""
+            echo "- [GitHub release]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/v$VERSION)"
+            for base in $CENTRAL_ARTIFACTS; do
+              echo "- [${base##*/}]($base/$VERSION/)"
+            done
+            echo ""
+            echo "The Swift, Flutter and React Native releases need this SHA-256 of \`TraciveReportCore.xcframework.zip\`: \`$CHECKSUM\`"
+          } >> "$GITHUB_STEP_SUMMARY"
