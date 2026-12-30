@@ -14,7 +14,7 @@ The repository secrets have to be set up once, and that is not done yet. Read
 1. **Move the entries out of `## [Unreleased]`** in `CHANGELOG.md` into a `## [0.5.0] — 2027-01-15`
    section, bump `tracive.version` in `gradle.properties` to match, and merge that to `main`. The
    changelog section becomes the GitHub release body, so this is where the notes are written.
-2. **Actions → Release → Run workflow** on `main`, with `version` = `0.5.0` (no `v` prefix).
+2. **Actions → Release → Run workflow** on `main` (only a dry run may use another branch), with `version` = `0.5.0` (no `v` prefix).
 3. Wait. Most of it is the macOS gates.
 
 | Stage | What it does |
